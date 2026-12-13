@@ -1,4 +1,4 @@
-name: Python Flask CI Pipeline
+name: DevOps CI/CD Pipeline
 
 on:
   push:
@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
-  build:
+  build-and-push:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,3 +31,25 @@ jobs:
       - name: Check application
         run: |
           python -m py_compile app.py
+
+      - name: Configure AWS credentials
+        if: github.event_name == 'push'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        if: github.event_name == 'push'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+            403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:latest
