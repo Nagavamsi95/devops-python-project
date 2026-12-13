@@ -2,9 +2,9 @@ name: DevOps CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -48,8 +48,7 @@ jobs:
             console.log("Repository ID:", payload.repository_id);
             console.log("Owner ID:", payload.repository_owner_id);
 
-    
-  - name: Configure AWS credentials
+      - name: Configure AWS credentials
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -58,7 +57,6 @@ jobs:
 
       - name: Login to Amazon ECR
         if: github.event_name == 'push'
-        id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and push Docker image
