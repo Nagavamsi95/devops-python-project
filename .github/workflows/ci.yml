@@ -68,7 +68,8 @@ jobs:
           tags: |
             403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
             403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:latest
-                  - name: Deploy to EC2 using SSM
+
+      - name: Deploy to EC2 using SSM
         if: github.event_name == 'push'
         shell: bash
         run: |
@@ -81,10 +82,12 @@ jobs:
           sudo docker rm devops-python-container || true
           sudo docker run -d --name devops-python-container --restart unless-stopped -p 80:5000 ${IMAGE_URI}"
 
+          PARAMETERS=$(jq -n --arg script "$DEPLOY_SCRIPT" '{commands: [$script]}')
+
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
             --document-name "AWS-RunShellScript" \
-            --parameters commands="$DEPLOY_SCRIPT" \
+            --parameters "$PARAMETERS" \
             --query "Command.CommandId" \
             --output text)
 
@@ -100,6 +103,7 @@ jobs:
             echo "Deployment status: $STATUS"
 
             if [ "$STATUS" = "Success" ]; then
+              echo "Deployment successful!"
               exit 0
             elif [[ "$STATUS" == "Failed" || "$STATUS" == "Cancelled" || "$STATUS" == "TimedOut" ]]; then
               aws ssm get-command-invocation \
