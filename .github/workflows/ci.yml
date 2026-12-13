@@ -32,7 +32,24 @@ jobs:
         run: |
           python -m py_compile app.py
 
-      - name: Configure AWS credentials
+      - name: Diagnose GitHub OIDC claims
+        if: github.event_name == 'push'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('sts.amazonaws.com');
+            const payload = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url').toString()
+            );
+
+            console.log("OIDC issuer:", payload.iss);
+            console.log("OIDC audience:", payload.aud);
+            console.log("OIDC subject:", payload.sub);
+            console.log("Repository ID:", payload.repository_id);
+            console.log("Owner ID:", payload.repository_owner_id);
+
+    
+  - name: Configure AWS credentials
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@v4
         with:
