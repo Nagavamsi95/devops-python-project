@@ -80,7 +80,7 @@ jobs:
           sudo docker pull ${IMAGE_URI}
           sudo docker stop devops-python-container || true
           sudo docker rm devops-python-container || true
-          sudo docker run -d --name devops-python-container --restart unless-stopped -p 80:5000 ${IMAGE_URI}"
+          sudo docker run -d --name devops-python-container --restart unless-stopped --log-driver=awslogs --log-opt awslogs-region=ap-south-1 --log-opt awslogs-group=/devops-python-app --log-opt awslogs-stream=ec2-devops-python-app-${GITHUB_SHA} --log-opt awslogs-create-group=false -p 80:5000 ${IMAGE_URI}"
 
           PARAMETERS=$(jq -n --arg script "$DEPLOY_SCRIPT" '{commands: [$script]}')
 
