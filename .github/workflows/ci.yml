@@ -85,7 +85,7 @@ jobs:
       # Step 10: Scan Docker image with Trivy
       - name: Scan Docker image with Trivy
         if: github.event_name == 'push'
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: 403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
           format: table
