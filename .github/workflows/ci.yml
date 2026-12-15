@@ -15,27 +15,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # Step 2: Set up Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # Step 3: Install dependencies
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
+      # Step 4: Run automated tests
       - name: Run automated tests
         run: |
           python -m pytest -v
 
+      # Step 5: Check application syntax
       - name: Check application
         run: |
           python -m py_compile app.py
 
+      # Step 6: Diagnose GitHub OIDC claims
       - name: Diagnose GitHub OIDC claims
         if: github.event_name == 'push'
         uses: actions/github-script@v7
@@ -52,6 +58,7 @@ jobs:
             console.log("Repository ID:", payload.repository_id);
             console.log("Owner ID:", payload.repository_owner_id);
 
+      # Step 7: Configure AWS credentials
       - name: Configure AWS credentials
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@v4
@@ -59,10 +66,12 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
+      # Step 8: Login to Amazon ECR
       - name: Login to Amazon ECR
         if: github.event_name == 'push'
         uses: aws-actions/amazon-ecr-login@v2
 
+      # Step 9: Build and push Docker image
       - name: Build and push Docker image
         if: github.event_name == 'push'
         uses: docker/build-push-action@v6
@@ -73,6 +82,19 @@ jobs:
             403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
             403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:latest
 
+      # Step 10: Scan Docker image with Trivy
+      - name: Scan Docker image with Trivy
+        if: github.event_name == 'push'
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 403499235158.dkr.ecr.ap-south-1.amazonaws.com/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+
+      # Step 11: Deploy to EC2 using SSM
       - name: Deploy to EC2 using SSM
         if: github.event_name == 'push'
         shell: bash
