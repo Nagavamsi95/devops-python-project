@@ -85,6 +85,9 @@ Open `http://localhost:5000` in your browser.
 - Docker container runs as a non-root user.
 - EC2 administration through AWS Systems Manager instead of SSH.
 - ECR image scanning enabled on push.
+- Trivy scans Docker images for OS and library vulnerabilities.
+- GitHub Actions blocks deployment if HIGH or CRITICAL vulnerabilities are detected.
+- Debian security packages updated during Docker image build.
 
 ## Monitoring
 
@@ -95,8 +98,12 @@ Open `http://localhost:5000` in your browser.
 
 ## Project Status
 
-- Automated tests passing.
-- GitHub Actions pipeline successful.
-- Docker image pushed to Amazon ECR.
-- Application deployed to AWS EC2.
-- Live health check verified successfully.
+- Automated tests passing (3 tests).
+- GitHub Actions CI/CD pipeline successful.
+- Docker image built and pushed to Amazon ECR.
+- Trivy vulnerability scan passing.
+- HIGH and CRITICAL vulnerabilities checked before deployment.
+- Application automatically deployed to AWS EC2.
+- Application running with Gunicorn.
+- Live health check verified successfully (HTTP 200).
+- CloudWatch logging and monitoring configured.
