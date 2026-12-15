@@ -2,3 +2,6 @@ venv/
 __pycache__/
 *.pyc
 .env
+
+ec2-trust-policy.json
+github-trust-policy.json
